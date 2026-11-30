@@ -5,7 +5,7 @@ globalThis.MosaicState = (() => {
 'use strict';
 // 조각로그 v1.9.0 상태 스키마.
 // 필드 이름·기본값·수집 규칙을 한곳에 두어 저장, 복원, 히스토리가 같은 계약을 사용한다.
-const APP_VERSION = '1.10.1';
+const APP_VERSION = '1.10.2';
 
 // 여러 런타임 모듈이 함께 쓰는 값 정규화는 가장 먼저 로드되는 상태 계층이 소유한다.
 // UI에 두면 parser/renderer/storage가 화면 모듈의 전역 함수에 역으로 의존하게 된다.
@@ -129,7 +129,7 @@ const WORK_BOOLEAN_FIELDS = Object.freeze(Object.keys(WORK_BOOLEAN_DEFAULTS));
 
 const DEFAULT_STYLE = Object.freeze({
   parallelDialogueOn:true, parallelNarrationOn:true, parallelRecognitionMode:'bracket',
-  parallelTranslationOrder:'original', parallelTranslationBrackets:'show',
+  parallelTranslationOrder:'original', parallelTranslationBrackets:'show', parallelContentFilter:'all',
   textFont: 'pretendard', narrSize: '14', narrLine: '1.6', narrColor: '#555555',
   dlgStyle: 'softlight', dlgSize: '14', dlgLine: '1.6', paragraphGap: '20', narrDialogueGap: '20', softBreakSpacing: '0',
   titleSize: '21', titleBold: true, foldTitleSize: '16', foldTitleBold: true, foldTitleDecorationOn: true, foldDividerOn: true, foldTitleAutoNumber: false,
@@ -144,6 +144,11 @@ const DEFAULT_STYLE = Object.freeze({
 function parallelRecognitionKind(settings = {}){
   const value = settings.parallelRecognitionMode ?? DEFAULT_STYLE.parallelRecognitionMode;
   return ['off','bracket','paragraph'].includes(value) ? value : 'off';
+}
+
+function parallelContentFilter(settings = {}){
+  if(parallelRecognitionKind(settings) !== 'paragraph') return 'all';
+  return ['original','translation'].includes(settings.parallelContentFilter) ? settings.parallelContentFilter : 'all';
 }
 
 const STYLE_FIELDS = Object.freeze(Object.keys(DEFAULT_STYLE));
@@ -225,6 +230,7 @@ const STYLE_SCHEMA = Object.freeze({
   userSpeakerOn:Object.freeze({"type":"checkbox","tagName":"INPUT","min":"","max":"","options":[]}),
   parallelTranslationOrder:Object.freeze({"type":"select","tagName":"SELECT","min":"","max":"","options":["original","translation"]}),
   parallelTranslationBrackets:Object.freeze({"type":"select","tagName":"SELECT","min":"","max":"","options":["show","hide"]}),
+  parallelContentFilter:Object.freeze({type:'select',tagName:'SELECT',min:'',max:'',options:['all','original','translation']}),
   parallelDialogueOn:Object.freeze({"type":"checkbox","tagName":"INPUT","min":"","max":"","options":[]}),
   parallelNarrationOn:Object.freeze({"type":"checkbox","tagName":"INPUT","min":"","max":"","options":[]})
 });
@@ -803,6 +809,7 @@ function sanitizeImportedPreset(preset){
 // A shared migration runs before either draft hydration or imported-data validation.
 function migrateStyleValues(input, strict = false){
   const values = {...input};
+  if(values.parallelContentFilter === undefined) values.parallelContentFilter = DEFAULT_STYLE.parallelContentFilter;
   if(values.parallelTranslationSoft !== undefined && strict && typeof values.parallelTranslationSoft !== 'boolean') return null;
   // 현재 방식이 있으면 우선한다. 옛 OFF 값은 현재의 미적용 방식으로만 옮긴다.
   if(values.parallelRecognitionMode === undefined){
@@ -875,6 +882,7 @@ advancedPercent,
 composeOutputTheme,
 migrateStyleValues,
 parallelRecognitionKind,
+parallelContentFilter,
 normalizeCardLayout,
 normalizeCreditItems,
 normalizeCreditPlacement,

@@ -1446,7 +1446,7 @@ function paragraphDialogueSecondaryHTML(source, settings, context){
 // Group ownership is shared by output and source mapping. No input text is rewritten.
 function paragraphPairSettings(settings, group){
   if(!group?.paragraphPairRole) return settings;
-  const secondary = group.paragraphPairRole !== (settings.parallelTranslationOrder || 'original');
+  const secondary = MosaicState.parallelContentFilter(settings) === 'all' && group.paragraphPairRole !== (settings.parallelTranslationOrder || 'original');
   const reduceSize = value => String(Math.max(9, Math.round((Number(value)-0.5)*10)/10));
   return {...settings,parallelTranslationSoft:false,parallelTranslationOrder:'original',parallelTranslationBrackets:'show',
     ...(secondary ? {narrSize:reduceSize(settings.narrSize),
@@ -1456,7 +1456,7 @@ function paragraphPairSettings(settings, group){
 
 // Change declared text colors only; preserve backgrounds, borders and typography.
 function paragraphPairColors(html, settings, role){
-  if(!role || role === (settings.parallelTranslationOrder || 'original')) return html;
+  if(MosaicState.parallelContentFilter(settings) !== 'all' || !role || role === (settings.parallelTranslationOrder || 'original')) return html;
   return html.replace(/style="([^"]*)"/g, (attribute, style) => 'style="'+style.replace(
     /(^|;)(\s*(?:color|-webkit-text-fill-color)\s*:\s*)(#[0-9a-f]{6}|#[0-9a-f]{3})(?=\s*(?:!important\s*)?(?:;|$))/gi,
     (declaration, boundary, property, color) => boundary+property+parallelTranslationTextColor(settings,color)
@@ -1602,6 +1602,7 @@ function bodyRenderGroups(lines, settings){
     .filter(entry => entry.text && entry.memo?.content.trim() !== '');
   const groups = [];
   const paragraphOn = paragraphParallelEnabled(settings);
+  const contentFilter = MosaicState.parallelContentFilter(settings);
   let originalLanguage = null;
   let pendingParagraph = null;
   for(let i = 0; i < visible.length; i++){
@@ -1639,7 +1640,8 @@ function bodyRenderGroups(lines, settings){
       pendingParagraph.paragraphPairRole = 'original';
       group.paragraphPairRole = 'translation';
       if(firstDialogue && secondDialogue){
-        const primary = settings.parallelTranslationOrder === 'translation' ? secondDialogue : firstDialogue;
+        const primaryRole = contentFilter === 'all' ? settings.parallelTranslationOrder : contentFilter;
+        const primary = primaryRole === 'translation' ? secondDialogue : firstDialogue;
         const context = {speaker:firstDialogue.speaker || secondDialogue.speaker,
           centered:settings.cardBodyCenter === true || settings.dialogueCenter === true || primary.centered};
         pendingParagraph.paragraphDialogue = group.paragraphDialogue = context;
@@ -1657,11 +1659,13 @@ function bodyRenderGroups(lines, settings){
     }
     index++;
   }
-  groups.forEach(group => {
+  // 원문 좌표와 역할은 남기고, 짝이 확인된 문단만 선택한 쪽으로 좁힌다.
+  const outputGroups = groups.filter(group => contentFilter === 'all' || !group.paragraphPairRole || group.paragraphPairRole === contentFilter);
+  outputGroups.forEach(group => {
     group.renderLines = expandDialogueLinesForOutput([group.line], paragraphPairSettings(settings,group));
     delete group.line;
   });
-  return groups;
+  return outputGroups;
 }
 
 // 한 카드 분량의 줄들을 문단 HTML로 조립 (일부 접기 포함)
@@ -1753,11 +1757,12 @@ function assembleBody(lines, settings, trimEdges = false){
     const isLast = i === renderLines.length - 1;
     const group = renderEntries[i].group;
     const paragraphSettings = paragraphPairSettings(settings,group);
-    const firstPairRole = settings.parallelTranslationOrder || 'original';
+    const pairedView = MosaicState.parallelContentFilter(settings) === 'all';
+    const firstPairRole = pairedView ? settings.parallelTranslationOrder || 'original' : MosaicState.parallelContentFilter(settings);
     const nextGroup = renderEntries[i + 1]?.group;
-    const paragraphPairInnerGap = group.paragraphPairId !== undefined && nextGroup !== group
+    const paragraphPairInnerGap = pairedView && group.paragraphPairId !== undefined && nextGroup !== group
       && nextGroup?.paragraphPairId === group.paragraphPairId;
-    const paragraphPairGapAfter = !!group.paragraphPairRole && group.paragraphPairRole !== firstPairRole
+    const paragraphPairGapAfter = pairedView && !!group.paragraphPairRole && group.paragraphPairRole !== firstPairRole
       && nextGroup !== group && !!nextGroup && !isStructuralBodyLine(renderLines[i + 1]);
     let paragraphPairGapScale=1;
     if(paragraphPairGapAfter){
@@ -1768,7 +1773,7 @@ function assembleBody(lines, settings, trimEdges = false){
     }
     const html = cachedParagraph(paragraphCache, line, paragraphSettings, { paragraphPairRole:group.paragraphPairRole || '', paragraphPairGapAfter, paragraphPairInnerGap, paragraphPairGapScale,
       paragraphDialogue:group.paragraphDialogue || null,
-      paragraphDialogueSecondary:!!group.paragraphDialogue && group.paragraphPairRole !== firstPairRole,
+      paragraphDialogueSecondary:pairedView && !!group.paragraphDialogue && group.paragraphPairRole !== firstPairRole,
       extraBottom: nextIsHR, extraTop: prevIsHR, tightBottom, charUserBoundary, narrDialogueBoundary, isFirst, isLast, prevIsStatus, nextIsStatus,
       prevIsHeading:isHeadingLine(renderLines[i - 1]), nextIsHeading:isHeadingLine(renderLines[i + 1]),
       prevIsNarration:isNarrationLine(renderLines[i - 1]),

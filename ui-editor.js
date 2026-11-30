@@ -201,6 +201,7 @@ function bindCardEditorDelegatedEvents(){
     if(actionButton.dataset.cardAction === 'toggle-preview-fold') host.toggleEditorPreviewFold(editor);
     if(actionButton.dataset.cardAction === 'toggle-body-center') toggleCardBodyCenter(editor);
     if(actionButton.dataset.cardAction === 'fullscreen'){
+      closeCardActionMenu();
       const number = editor.querySelector('.cardNum');
       host.openFullscreen(textarea, number?.textContent || '본문', editor);
     }
@@ -907,11 +908,11 @@ function createCardEditor(value){
   centerButton.innerHTML = '<span class="cardActionIcon" aria-hidden="true"><svg class="cardBodyCenterIcon" viewBox="0 0 14 14" fill="none" focusable="false"><path d="M1 3h12 M4 7h6 M1 11h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span>';
   // 아이콘만 한 줄로 배치한다. 기존 title·aria-label은 안내와 접근성을 위해 유지한다.
   [[upBtn, '↑'], [downBtn, '↓'], [autoExpandBtn, ''],
-   [fsBtn, ''], [duplicateBtn, '⧉'], [del, '']].forEach(([button, glyph]) => {
+   [duplicateBtn, '⧉'], [del, '']].forEach(([button, glyph]) => {
     const icon = document.createElement('span');
     icon.className = 'cardActionIcon';
     icon.setAttribute('aria-hidden', 'true');
-    if(button === autoExpandBtn || button === fsBtn) icon.appendChild(button.querySelector('svg'));
+    if(button === autoExpandBtn) icon.appendChild(button.querySelector('svg'));
     else if(button === del) icon.classList.add('cardDeleteIcon');
     else if(button === upBtn || button === downBtn){
       const path = button === upBtn ? 'M10 17V3 M5 8l5-5 5 5' : 'M10 3v14 M5 12l5 5 5-5';
@@ -923,7 +924,7 @@ function createCardEditor(value){
   const moveGroup = upBtn.parentElement;
   moveGroup.setAttribute('role', 'group');
   moveGroup.setAttribute('aria-label', '카드 순서 이동');
-  actionMenu.append(moveGroup, splitButton, centerButton, autoExpandBtn, fsBtn, duplicateBtn, del);
+  actionMenu.append(moveGroup, splitButton, centerButton, autoExpandBtn, duplicateBtn, del);
   const menuButton = document.createElement('button');
   menuButton.type = 'button';
   menuButton.className = 'miniCtl cardMenuBtn';
@@ -932,7 +933,7 @@ function createCardEditor(value){
   menuButton.setAttribute('aria-label', '카드 보조 조작');
   menuButton.setAttribute('aria-expanded', 'false');
   menuButton.setAttribute('aria-controls', actionMenu.id);
-  right.replaceChildren(menuButton);
+  right.replaceChildren(fsBtn, menuButton);
 
   // 카드 제목: 접기 여부와 관계없이 항상 표시하며, 접기 카드에서는 summary 제목으로 사용한다.
   const foldTitleInput = document.createElement('input');

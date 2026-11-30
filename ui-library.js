@@ -1234,7 +1234,7 @@ function stepSelectOption(selectId, delta){
   host.commitStyleHistory(true);
 }
 
-const SEGMENTED_CHOICE_SELECT_IDS = ['profilePlacement', 'profileTextPosition', 'titleTextPosition', 'profileStyle', 'profileOuterBackground', 'creditPlacement', 'hrShape', 'hr2Shape', 'hr3Shape', 'foldAutoNumberStyle', 'parallelTranslationOrder', 'parallelTranslationBrackets'];
+const SEGMENTED_CHOICE_SELECT_IDS = ['profilePlacement', 'profileTextPosition', 'titleTextPosition', 'profileStyle', 'profileOuterBackground', 'creditPlacement', 'hrShape', 'hr2Shape', 'hr3Shape', 'foldAutoNumberStyle', 'parallelContentFilter', 'parallelTranslationOrder', 'parallelTranslationBrackets'];
 
 function syncMinimalChoiceControls(){
   document.querySelectorAll('[data-minimal-control]').forEach(group => {

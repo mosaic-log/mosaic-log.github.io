@@ -1959,7 +1959,8 @@
     gap: 7px;
     flex: none;
   }
-  .cardEditorHead .fsBtn { font-size: 12px; }
+  .cardEditorHead .fsBtn { display:inline-flex; align-items:center; justify-content:center; font-size:12px; }
+  .cardEditorHead .cardFullscreenIcon { display:block; width:10px; height:10px; pointer-events:none; }
   .cardEditorHead .cardPreviewFoldBtn {
     flex: none;
     min-height: 28px;
@@ -2029,8 +2030,6 @@
   .cardMoveIcon { display:none; }
   /* 글자형 아이콘도 일반 작업 버튼의 글자 크기와 분리해 같은 비율로 줄인다. */
   .cardActionMenu .cardActionIcon { width: 14px; height: 14px; font-size: 10px; }
-  .cardActionMenu .fsBtn .cardActionIcon { font-size: 11px; }
-  .cardActionMenu .cardFullscreenIcon { display:block; width:10px; height:10px; pointer-events:none; }
   .cardActionMenu .duplicateCardBtn .cardActionIcon { font-size: 13px; }
   .cardActionMenu .cardDeleteIcon::before,
   .cardActionMenu .cardDeleteIcon::after { width: 10px; }
@@ -5504,8 +5503,8 @@
   @media (max-width: 620px) {
     .cardEditor { --mobile-card-control-size:28px; }
     .cardActionMenu {
-      /* 이동 묶음·6개 도구·구분 여백을 실제 안쪽 폭 안에 배치한다. */
-      --mobile-card-tool-width:clamp(26px, calc((100% - var(--card-control-rail) - 22px) / 6), 32px);
+      /* 이동 묶음·5개 도구·구분 여백을 실제 안쪽 폭 안에 배치한다. */
+      --mobile-card-tool-width:clamp(26px, calc((100% - var(--card-control-rail) - 22px) / 5), 32px);
     }
     .cardActionMenu button { height:var(--mobile-card-control-size); min-height:var(--mobile-card-control-size); }
     .cardActionMenu > button { flex-basis:var(--mobile-card-tool-width); width:var(--mobile-card-tool-width); min-width:var(--mobile-card-tool-width); }
@@ -5518,8 +5517,6 @@
     .cardActionMenu .cardActionIcon { width:18px; height:18px; font-size:14px; }
     .cardActionMenu .cardMoveGlyph { display:none; }
     .cardActionMenu .cardMoveIcon { display:block; width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
-    .cardActionMenu .fsBtn .cardActionIcon { font-size:14px; }
-    .cardActionMenu .cardFullscreenIcon { width:13px; height:13px; }
     .cardActionMenu .duplicateCardBtn .cardActionIcon { font-size:16px; }
     .cardActionMenu .cardSplitIcon,
     .cardActionMenu .cardBodyCenterIcon { width:14px; height:14px; }
@@ -6231,6 +6228,9 @@
     max-width:100%;
     height:var(--control-h);
     gap:14px;
+  }
+  #tabDesign #parallelContentFilterRow .segmentedChoice {
+    grid-template-columns:repeat(3, minmax(0, 1fr));
   }
   #tabDesign .typographyGroup .titleStyleRow {
     grid-template-columns: 80px minmax(0, 1fr) var(--design-value-width) auto;
@@ -6973,6 +6973,7 @@ body.previewFullscreen #previewToolbar.previewToolbarCompact .previewFullscreenB
 }
 
 /* Shared parallel controls: layout/brackets apply only to bracket translations. */
+#tabDesign #parallelContentFilterRow[hidden],
 #tabDesign #parallelTranslationLayoutRow[hidden],
 #tabDesign #parallelTranslationBracketsRow[hidden],
 #tabDesign #parallelTranslationHelp[hidden],

@@ -122,6 +122,7 @@ function getSettings(){
     parallelDialogueOn:host.root.getElementById('parallelDialogueOn').checked,
     parallelNarrationOn:host.root.getElementById('parallelNarrationOn').checked,
     parallelTranslationLayout,
+    parallelContentFilter: host.root.getElementById('parallelContentFilter').value,
     parallelTranslationOrder: host.root.getElementById('parallelTranslationOrder').value === 'translation' ? 'translation' : 'original',
     parallelTranslationBrackets: host.root.getElementById('parallelTranslationBrackets').value === 'hide' ? 'hide' : 'show',
     charSpeakerOn: host.root.getElementById('charSpeakerOn').checked,
@@ -1807,8 +1808,15 @@ function syncDesignSummaryText(){
   document.getElementById('dialogueDesignSummary').textContent = dialogue;
   const recognition = document.getElementById('parallelRecognitionMode').value;
   const active = recognition === 'bracket' || recognition === 'paragraph';
+  const filtered = recognition === 'paragraph' && document.getElementById('parallelContentFilter').value !== 'all';
   document.getElementById('parallelTranslationSummary').textContent = active
-    ? `${selectedControlText('parallelRecognitionMode')} · ${selectedControlText('parallelTranslationOrder')}` : '미적용';
+    ? `${selectedControlText('parallelRecognitionMode')} · ${selectedControlText(filtered ? 'parallelContentFilter' : 'parallelTranslationOrder')}` : '미적용';
+  document.getElementById('parallelContentFilterRow').hidden = recognition !== 'paragraph';
+  ['parallelTranslationOrder','parallelTranslationLayout','parallelTranslationBrackets'].forEach(id => {
+    document.getElementById(id).disabled = !active || filtered;
+    document.querySelectorAll(`.segmentedChoice[data-control="${id}"] button`).forEach(button => {button.disabled = !active || filtered;});
+  });
+  ['parallelLayoutPrev','parallelLayoutNext'].forEach(id => {document.getElementById(id).disabled = !active || filtered;});
   document.getElementById('parallelTranslationOptions').hidden = !active;
   document.getElementById('parallelTranslationLayoutRow').hidden = !active || recognition !== 'bracket';
   document.getElementById('parallelTranslationBracketsRow').hidden = !active || recognition !== 'bracket';

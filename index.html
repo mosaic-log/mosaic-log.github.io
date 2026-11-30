@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 조각로그 v1.10.1 · 배포본 index(v1.4.2.1) 기반 기능 통합·정리본 -->
+<!-- 조각로그 v1.10.2 · 배포본 index(v1.4.2.1) 기반 기능 통합·정리본 -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -12,14 +12,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&amp;family=Noto+Serif+KR:wght@400;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="./styles.css?v=c4171f52084b">
+<link rel="stylesheet" href="./styles.css?v=edaba1aa596a">
 </head>
 <body>
 
 <div id="sidebar">
   <div id="sidebarTop">
     <div id="brandRow">
-      <h1><span class="brandName"><span class="brandInitial">조</span>각<span class="brandLogInitial">로</span>그</span><span class="brandMeta"><span class="enName">M<span class="enTighterSpacing">os</span>a<span class="enTightSpacing">i</span>c <span class="enTighterSpacing">Lo</span>g</span><a class="appVersion" href="https://github.com/mosaic-log/mosaic-log.github.io" target="_blank" rel="noopener noreferrer" title="GitHub에서 현재 버전 보기" aria-label="조각로그 v1.10.1 GitHub 저장소 열기"><span class="versionPrefix">v</span>1.10.1</a></span></h1>
+      <h1><span class="brandName"><span class="brandInitial">조</span>각<span class="brandLogInitial">로</span>그</span><span class="brandMeta"><span class="enName">M<span class="enTighterSpacing">os</span>a<span class="enTightSpacing">i</span>c <span class="enTighterSpacing">Lo</span>g</span><a class="appVersion" href="https://github.com/mosaic-log/mosaic-log.github.io" target="_blank" rel="noopener noreferrer" title="GitHub에서 현재 버전 보기" aria-label="조각로그 v1.10.2 GitHub 저장소 열기"><span class="versionPrefix">v</span>1.10.2</a></span></h1>
       <span class="brandActions">
         <span id="draftStatus" class="draftStatus" data-state="saved" aria-live="polite">저장됨</span>
         <button class="uiButton" type="button" id="archiveOpenBtn" aria-expanded="false" aria-controls="archiveDrawer">보관함</button>
@@ -761,6 +761,19 @@
           <button class="uiStepperButton" type="button" id="parallelLayoutNext" aria-label="다음 원문 병행 설정" title="다음 원문 병행 설정">›</button>
         </span>
       </div>
+      <div class="row segmentedChoiceRow" id="parallelContentFilterRow">
+        <label id="parallelContentFilterLabel">필터</label>
+        <select id="parallelContentFilter" class="segmentedChoiceSource" tabindex="-1" aria-hidden="true">
+          <option value="all">전체</option>
+          <option value="original">원문</option>
+          <option value="translation">번역</option>
+        </select>
+        <span class="segmentedChoice" data-control="parallelContentFilter" role="group" aria-labelledby="parallelContentFilterLabel">
+          <button class="uiButton" type="button" data-value="all" aria-pressed="true">전체</button>
+          <button class="uiButton" type="button" data-value="original" aria-pressed="false">원문</button>
+          <button class="uiButton" type="button" data-value="translation" aria-pressed="false">번역</button>
+        </span>
+      </div>
       <!-- 기존 저장 필드 보존용. 번역 대상은 대사·나레이션에 함께 적용. -->
       <input type="checkbox" id="parallelDialogueOn" hidden>
       <input type="checkbox" id="parallelNarrationOn" hidden>
@@ -790,6 +803,7 @@
       </div>
       <details class="helpFold" id="parallelTranslationHelp">
         <summary>도움말</summary>
+        <p class="hint" data-parallel-help="paragraph"><b>필터:</b> 전체·원문·번역 표시 전환 · 입력 내용 유지 · 짝이 없는 문단은 그대로 표시</p>
         <p class="hint" data-parallel-help="bracket"><b>입력:</b> 같은 줄에 <code>원문 (번역)</code></p>
         <p class="hint" data-parallel-help="bracket"><b>입력 예시:</b><br><code>He waited. (그는 기다렸다.)</code><br><code>"Hello." (안녕.)</code><br><code>"Hello. (안녕.)"</code></p>
         <p class="hint" data-parallel-help="bracket"><b>괄호 위치:</b> 대사 바깥 또는 안쪽 끝 · 나레이션 끝</p>
@@ -1529,15 +1543,15 @@
   <button type="button" id="undoBtn">되돌리기</button>
 </div>
 
-<script src="./state.js?v=386cdf3d2b47" defer></script>
+<script src="./state.js?v=6d8cd888e718" defer></script>
 <script src="./parser.js?v=af191873e9fd" defer></script>
-<script src="./renderer.js?v=7914d35d073e" defer></script>
+<script src="./renderer.js?v=55925efe05a4" defer></script>
 <script src="./ui-source.js?v=e6f6e1f4bae8" defer></script>
-<script src="./ui-editor.js?v=afa6c062c09f" defer></script>
+<script src="./ui-editor.js?v=cf05f9a0f6c8" defer></script>
 <script src="./ui-preview-edit.js?v=7a4a4fa4103d" defer></script>
 <script src="./ui-preview-view.js?v=8ee4eae855e4" defer></script>
-<script src="./ui-library.js?v=9fdf1cc76c02" defer></script>
-<script src="./ui.js?v=0e598d1631e3" defer></script>
+<script src="./ui-library.js?v=b2d4d1ade4b0" defer></script>
+<script src="./ui.js?v=f8e458f582ab" defer></script>
 <script src="./storage.js?v=de9fde137505" defer></script>
 <script src="./app.js?v=afdc58afb61b" defer></script>
 
