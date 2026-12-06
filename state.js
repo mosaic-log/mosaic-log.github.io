@@ -136,7 +136,7 @@ const DEFAULT_STYLE = Object.freeze({
   charColor: '#222222', userColor: '#707070', emphasisColor: '#747474',
   outputTheme: 'solid', cardLayout: 'separate', spacingMode: 'normal', cardWidth: '750', cardBorderOn: true, bgColor: '#ffffff',
   advancedOn:false, hrShape:'solid', hrOpacity:'55', hrLength:'100', hrVerticalSpace:'26', hr2Shape:'star', hr2Opacity:'50', hr2VerticalSpace:'48', hr3Shape:'dots', hr3Opacity:'65', hr3VerticalSpace:'36', gapHeight:'48', coverVerticalSpace:'0',
-  profileOuterBackground:'filled', profileItemGap:'0', profileTitleGap:'0', coverCardGap:'0', cardGap:'20', unifiedBottomSpace:'0', creditWidth:'380', creditCardGap:'40', cardInlinePadding:'22', cardBodyTopSpace:'0', cardBodyBottomSpace:'0', headingTopSpace:'0', headingBetweenSpace:'0', headingBottomSpace:'0', cardCornerRadius:'16', cardTitleOrnamentOpacity:'50', foldAutoNumberStyle:'arabic', coverDividerLength:'100', cardTitlePadding:'26', cardDividerLength:'100', creditBorderOn:false, creditTransparentOn:false,
+  profileOuterBackground:'filled', profileItemGap:'0', profileTitleGap:'0', coverCardGap:'0', cardGap:'20', unifiedBottomSpace:'0', creditWidth:'380', creditCardGap:'40', cardInlinePadding:'22', cardBodyTopSpace:'0', cardBodyBottomSpace:'0', headingTopSpace:'0', headingBetweenSpace:'0', headingBottomSpace:'0', cardCornerRadius:'16', cardTitleOrnamentOpacity:'50', foldAutoNumberStyle:'arabic', coverDividerLength:'100', cardTitlePadding:'26', cardDividerLength:'100', creditBorderOn:false, creditTransparentOn:false, creditLinkUnderline:false,
   footerBodyGap:'0',
   narrIndent: false, narrCenter: false, headingCenter: false, dialogueCenter: false, memoCenter: false, quoteCenter: false, bodyFoldTitleCenter: false, commentWidth: 'default', commentAlign: 'left', parallelTranslationLayout: 'auto', charSpeakerOn: false, userSpeakerOn: false
 });
@@ -216,6 +216,7 @@ const STYLE_SCHEMA = Object.freeze({
   cardDividerLength:Object.freeze({"type":"range","tagName":"INPUT","min":"20","max":"100","options":[],"detailPreset":true}),
   creditBorderOn:Object.freeze({"type":"checkbox","tagName":"INPUT","min":"","max":"","options":[],"detailPreset":true}),
   creditTransparentOn:Object.freeze({"type":"checkbox","tagName":"INPUT","min":"","max":"","options":[],"detailPreset":true}),
+  creditLinkUnderline:Object.freeze({type:'checkbox',tagName:'INPUT',min:'',max:'',options:[]}),
   narrIndent:Object.freeze({"type":"checkbox","tagName":"INPUT","min":"","max":"","options":[]}),
   narrCenter:Object.freeze({"type":"checkbox","tagName":"INPUT","min":"","max":"","options":[]}),
   headingCenter:Object.freeze({"type":"checkbox","tagName":"INPUT","min":"","max":"","options":[]}),
@@ -810,6 +811,7 @@ function sanitizeImportedPreset(preset){
 function migrateStyleValues(input, strict = false){
   const values = {...input};
   if(values.parallelContentFilter === undefined) values.parallelContentFilter = DEFAULT_STYLE.parallelContentFilter;
+  if(values.creditLinkUnderline === undefined) values.creditLinkUnderline = DEFAULT_STYLE.creditLinkUnderline;
   if(values.parallelTranslationSoft !== undefined && strict && typeof values.parallelTranslationSoft !== 'boolean') return null;
   // 현재 방식이 있으면 우선한다. 옛 OFF 값은 현재의 미적용 방식으로만 옮긴다.
   if(values.parallelRecognitionMode === undefined){

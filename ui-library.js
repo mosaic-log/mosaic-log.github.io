@@ -1240,7 +1240,7 @@ function syncMinimalChoiceControls(){
   document.querySelectorAll('[data-minimal-control]').forEach(group => {
     const input = document.getElementById(group.dataset.minimalControl);
     group.querySelectorAll('button[data-value]').forEach(button => {
-      button.setAttribute('aria-pressed', String(input.checked === (button.dataset.value === 'minimal')));
+      button.setAttribute('aria-pressed', String(input.checked === (button.dataset.value === (group.dataset.checkedValue || 'minimal'))));
       button.disabled = input.disabled;
     });
   });
@@ -2488,7 +2488,7 @@ document.querySelectorAll('[data-minimal-control]').forEach(group => {
   const input = document.getElementById(group.dataset.minimalControl);
   group.querySelectorAll('button[data-value]').forEach(button => {
     button.addEventListener('click', () => {
-      const next = button.dataset.value === 'minimal';
+      const next = button.dataset.value === (group.dataset.checkedValue || 'minimal');
       if(input.disabled || input.checked === next) return;
       input.checked = next;
       input.dispatchEvent(new Event('input', { bubbles:true }));

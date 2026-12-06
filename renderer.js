@@ -2635,12 +2635,13 @@ function buildFooter(settings){
   return `    <div data-mosaic-footer="true" style="margin-top:0; padding-top:${topPadding}; text-align:center; color:${footerColor}; font-size:${footerFontSize}px; line-height:1.5; letter-spacing:0.3px; font-family:${fontStack(settings.narrFont)}; -webkit-text-size-adjust:100%; text-size-adjust:100%;">${toolLink}${authorText}</div>\n`;
 }
 
-function buildCreditLink(contentHTML, rawUrl, color){
+function buildCreditLink(contentHTML, rawUrl, color, underline = false){
   const href = MosaicParser.normalizeHttpLinkUrl(rawUrl);
   if(!href) return contentHTML;
-  // URL 동작은 유지하되 게시판 기본 링크 장식까지 덮어 크레딧의 낮은 위계를 유지한다.
+  // 기본 장식은 유지하고, 선택한 밑줄은 링크에만 지정해 중복 선을 만들지 않는다.
   const style = `color:${color}; -webkit-text-fill-color:${color}; text-decoration:none; border-bottom:none; font-family:inherit; font-size:inherit; font-weight:inherit; line-height:inherit; letter-spacing:inherit;`;
-  return `<a href="${MosaicParser.escapeAttr(href)}" target="_blank" rel="noopener noreferrer" style="${style}"><span style="${style}">${contentHTML}</span></a>`;
+  const linkStyle = underline ? style.replace('text-decoration:none;', 'text-decoration:underline;') : style;
+  return `<a href="${MosaicParser.escapeAttr(href)}" target="_blank" rel="noopener noreferrer" style="${linkStyle}"><span style="${style}">${contentHTML}</span></a>`;
 }
 
 // 모바일 게시판이 셀의 색을 재해석해도 실제 텍스트에는 지정 색을 유지한다.
@@ -2683,11 +2684,12 @@ function buildCredit(settings){
     : mixHex(pal.heading[3], pal.cardBg, darkBackground ? 0.08 : 0.14);
   const font = fontStack(settings.narrFont);
   const creditPadding = '9px 14px 3px';
+  const linkUnderline = MosaicState.settingFlagOn(settings.creditLinkUnderline);
   const rows = items.map((item, renderedIndex) => {
     const labelText = MosaicParser.escapeTextHTML(item.label);
     const valueText = MosaicParser.escapeTextHTML(item.value);
     const linkedValue = item.url
-      ? buildCreditLink(valueText, item.url, valueColor)
+      ? buildCreditLink(valueText, item.url, valueColor, linkUnderline)
       : buildCreditText(valueText, valueColor);
     const divider = renderedIndex > 0 && MosaicState.settingFlagOn(item.dividerBefore)
       ? `<div data-mosaic-generated="true" data-mosaic-credit-divider-before="${item.sourceIndex}" aria-hidden="true" style="box-sizing:border-box; width:100%; height:1px; margin:7px 0 9px; padding:0; border:0; background-color:${creditDivider} !important;"></div>`
@@ -2697,7 +2699,7 @@ function buildCredit(settings){
       const field = labelOnly ? 'label' : 'value';
       const color = labelOnly ? labelColor : valueColor;
       const content = labelOnly
-        ? (item.url ? buildCreditLink(labelText, item.url, labelColor) : buildCreditText(labelText, labelColor))
+        ? (item.url ? buildCreditLink(labelText, item.url, labelColor, linkUnderline) : buildCreditText(labelText, labelColor))
         : linkedValue;
       const textStyle = labelOnly
         ? 'text-align:left; font-size:9.5px; font-weight:600; letter-spacing:0.35px;'

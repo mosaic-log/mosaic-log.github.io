@@ -244,6 +244,7 @@ function getSettings(){
       ? host.root.getElementById('foldAutoNumberStyle').value : MosaicState.DEFAULT_STYLE.foldAutoNumberStyle,
     creditBorderOn: advancedOn && host.root.getElementById('creditBorderOn').checked,
     creditTransparentOn: advancedOn && host.root.getElementById('creditTransparentOn').checked,
+    creditLinkUnderline: host.root.getElementById('creditLinkUnderline').checked,
     narrIndent: host.root.getElementById('narrIndent').checked,
     narrCenter: host.root.getElementById('narrCenter').checked,
     headingCenter: host.root.getElementById('headingCenter').checked,
@@ -1774,6 +1775,7 @@ function syncAdvancedResetAvailability(){
 
 function syncDesignControlStates(){
   controlSync.syncCardLayoutCheckbox();
+  syncCreditControlState();
   library.syncMinimalChoiceControls();
   syncDividerLengthControlState();
   syncProfileTitleGapControlState();
@@ -2251,6 +2253,7 @@ const PREVIEW_FOCUS_MAP = {
   footerAuthor: () => previewLayout.previewVisibleFooterElement(),
   creditOn: () => previewLayout.previewParts().credit,
   creditPlacement: () => previewLayout.previewParts().credit,
+  creditLinkUnderline: () => previewLayout.previewParts().credit,
   creditItems: () => activeCreditPreviewTarget(),
 };
 
@@ -2551,6 +2554,10 @@ function syncCreditControlState(){
     if(moveButtons[1]) moveButtons[1].disabled = index === rows.length - 1;
   });
   library.syncSegmentedChoiceControl('creditPlacement');
+  const hasLink = credit.creditItemsFromEditor().some(item =>
+    (item.label.trim() || item.value.trim()) && MosaicParser.normalizeHttpLinkUrl(item.url));
+  document.getElementById('creditLinkUnderline').disabled = !hasLink;
+  library.syncMinimalChoiceControls();
   credit.syncCreditPresetControls();
 }
 

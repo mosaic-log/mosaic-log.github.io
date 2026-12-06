@@ -4988,7 +4988,19 @@
     margin-top: 14px;
   }
   #creditGroup .creditPlacementRow {
+    margin-bottom: 4px;
+  }
+  #creditGroup .creditLinkUnderlineRow {
     margin-bottom: 16px;
+  }
+  #creditGroup .creditPlacementRow > .segmentedChoice,
+  #creditGroup .creditLinkUnderlineRow > .segmentedChoice {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    width: 96px;
+    max-width: 100%;
   }
   #creditGroup .creditItemsSection {
     min-width: 0;
