@@ -2638,10 +2638,10 @@ function buildFooter(settings){
 function buildCreditLink(contentHTML, rawUrl, color, underline = false){
   const href = MosaicParser.normalizeHttpLinkUrl(rawUrl);
   if(!href) return contentHTML;
-  // 기본 장식은 유지하고, 선택한 밑줄은 링크에만 지정해 중복 선을 만들지 않는다.
+  // 게시판이 링크 스타일을 제거해도 밑줄이 남도록 실제 글자에 지정한다.
   const style = `color:${color}; -webkit-text-fill-color:${color}; text-decoration:none; border-bottom:none; font-family:inherit; font-size:inherit; font-weight:inherit; line-height:inherit; letter-spacing:inherit;`;
-  const linkStyle = underline ? style.replace('text-decoration:none;', 'text-decoration:underline;') : style;
-  return `<a href="${MosaicParser.escapeAttr(href)}" target="_blank" rel="noopener noreferrer" style="${linkStyle}"><span style="${style}">${contentHTML}</span></a>`;
+  const textStyle = underline ? style.replace('text-decoration:none;', 'text-decoration:underline;') : style;
+  return `<a href="${MosaicParser.escapeAttr(href)}" target="_blank" rel="noopener noreferrer" style="${style}"><span style="${textStyle}">${contentHTML}</span></a>`;
 }
 
 // 모바일 게시판이 셀의 색을 재해석해도 실제 텍스트에는 지정 색을 유지한다.
