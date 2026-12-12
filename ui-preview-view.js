@@ -272,6 +272,15 @@
       return this.createPreviewControlButton('previewOptionToggleBtn', visible ? 'divider' : 'dividerOmitted', title);
     }
 
+    previewControlTop(target, rect, buttonHeight){
+      if(target.dataset.mosaicCredit !== 'true') return rect.top + this.PREVIEW_CONTROL_INSET;
+      // 짧은 크레딧은 두 버튼을 한 묶음으로 가운데 정렬한다.
+      // 이동 버튼은 기존 충돌 처리에서 복사 버튼 아래로 배치된다.
+      const pairHeight = 2 * buttonHeight + this.PREVIEW_CONTROL_GAP;
+      const centeredInset = (rect.height - pairHeight) / 2;
+      return rect.top + Math.min(this.PREVIEW_CONTROL_INSET, centeredInset);
+    }
+
     previewControlGeometry(button, positioningRoot){
       const target = button._mosaicCopyTarget || button._mosaicProfileTarget || button._mosaicOptionTarget;
       const anchor = button._mosaicOptionAnchor || target;
@@ -289,7 +298,7 @@
       const priority = button.classList.contains('previewBlockCopyBtn')
         ? 0
         : (button.classList.contains('previewProfilePlacementBtn') ? 1 : 2);
-      let desiredTop = targetRect.top + this.PREVIEW_CONTROL_INSET;
+      let desiredTop = this.previewControlTop(target, targetRect, buttonHeight);
       if(button._mosaicDividerAtBottom){
         desiredTop = targetRect.top + targetRect.height - buttonHeight / 2;
       }else if(button._mosaicFooterAtCardEnd){
